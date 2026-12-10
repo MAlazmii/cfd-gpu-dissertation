@@ -12,7 +12,10 @@ This case study includes the [saved timings](data/mi210-timings.csv) and
 Python code to recreate the charts. The solver source is in the dissertation
 archive.
 
-![The ratio of mean OpenMP time to mean HIP time falls from 2.01 at the smallest grid to 1.03 at the largest of seven sizes on an AMD MI210.](figures/mi210-speedup.png)
+<picture>
+  <source media="(max-width: 767px)" srcset="figures/mi210-speedup-mobile.png">
+  <img src="figures/mi210-speedup.png" alt="The ratio of mean OpenMP time to mean HIP time falls from 2.01 at the smallest grid to 1.03 at the largest of seven sizes on an AMD MI210.">
+</picture>
 
 The curve uses five recorded runs per implementation and grid size. A ratio of
 1.0 means the two implementations took the same time.
