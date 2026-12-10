@@ -1,4 +1,4 @@
-"""Render both README speedup figures from the published MI210 timing CSV."""
+"""Render the speedup figures from the published MI210 timing CSV."""
 
 import argparse
 from pathlib import Path
@@ -69,15 +69,41 @@ def phone_chart(output, sizes, ratios):
     plt.close(fig)
 
 
+def compact_chart(output, sizes, ratios):
+    paper, ink, muted, teal = "#f5f7f5", "#183137", "#43595c", "#08746d"
+    fig = plt.figure(figsize=(8, 6), dpi=100, facecolor=paper)
+    fig.text(.08, .881, "HIP stencil speedup", color=ink, size=28, weight="bold")
+    fig.text(.08, .813, "AMD MI210 · mean OpenMP time ÷ mean HIP time", color=muted, size=16)
+    ax = fig.add_axes([.145, .16, .775, .566], facecolor=paper)
+    ax.set(xlim=(350, 19400), ylim=(.84, 2.20))
+    ticks = [sizes[0], sizes[4], sizes[-1]]
+    ax.set_xticks(ticks, [f"{side:,}" for side in ticks])
+    ax.set_yticks([1, 1.5, 2], ["1.0×", "1.5×", "2.0×"])
+    ax.tick_params(colors=muted, labelsize=16, length=0, pad=8)
+    ax.spines[:].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color="#d2ddda", linewidth=1)
+    ax.axhline(1, color="#718783", linewidth=1.1, linestyle="--")
+    ax.plot(sizes, ratios, "o-", color=teal, linewidth=2.8, markersize=7)
+    for i, dx, alignment in [(0, 10, "left"), (-1, 0, "right")]:
+        ax.annotate(f"{ratios[i]:.2f}×", (sizes[i], ratios[i]), xytext=(dx, 13),
+                    textcoords="offset points", ha=alignment, color=teal, size=22,
+                    weight="bold")
+    fig.text(.532, .059, "Grid side (cells)", ha="center", color=ink, size=17)
+    fig.savefig(output / "mi210-readme.png", pil_kwargs={"optimize": True})
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, help="new directory for the two PNGs")
+    parser.add_argument("output", type=Path, help="new directory for the speedup PNGs")
     output = parser.parse_args().output
     sizes, ratios = timing_ratios()
     plt.rcdefaults()
     output.mkdir()
     wide_chart(output, sizes, ratios)
     phone_chart(output, sizes, ratios)
+    compact_chart(output, sizes, ratios)
 
 
 if __name__ == "__main__":
