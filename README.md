@@ -14,10 +14,14 @@ archive.
 
 [Citable evidence snapshot](https://github.com/MAlazmii/cfd-gpu-dissertation/releases/tag/evidence-v1.0.0) · [Citation](CITATION.cff)
 
-<img src="figures/mi210-readme.png" alt="Across seven grid sizes on the AMD MI210, the ratio of mean OpenMP time to mean HIP time falls from 2.01 at the smallest to 1.03 at the largest." width="600">
+<picture>
+  <source media="(max-width: 767px)" srcset="figures/mi210-speedup-mobile.png">
+  <img src="figures/mi210-speedup.png" alt="The ratio of mean OpenMP time to mean HIP time falls from 2.01 at the smallest grid to 1.03 at the largest of seven sizes on an AMD MI210.">
+</picture>
 
-Each ratio uses five recorded runs per implementation and size. At 1.0,
-the two implementations took the same time.
+Both layouts use the actual grid side lengths. Each ratio uses five recorded
+runs per implementation and size. At 1.0, the two implementations took the
+same time.
 
 ## What the recorded experiments show
 
@@ -74,8 +78,7 @@ python scripts/plot_results.py
 ```
 
 The first script validates all 70 [timings](data/mi210-timings.csv) and writes
-the README figure and its wider and phone-size variants to a new directory.
-The second regenerates the detailed
+both README speedup PNGs to a new directory. The second regenerates the detailed
 comparison and diagnostics under `figures/` using the timings,
 [iteration sweep](data/mi210-iteration-sweep.csv) and
 [block-shape sweep](data/mi210-block-shapes.csv). These commands plot the recorded
