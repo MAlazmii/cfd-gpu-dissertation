@@ -12,7 +12,10 @@ This case study includes the [saved timings](data/mi210-timings.csv) and
 Python code to recreate the charts. The solver source is in the dissertation
 archive.
 
-![Two measured-result plots on an AMD MI210. Native HIP takes about half the time at the smallest grid and converges toward OpenMP at the largest. Effective bandwidth reaches roughly 94% and 91% of a measured Triad reference.](figures/mi210-comparison.png)
+![The ratio of mean OpenMP time to mean HIP time falls from 2.01 at the smallest grid to 1.03 at the largest of seven sizes on an AMD MI210.](figures/mi210-speedup.png)
+
+The curve uses five recorded runs per implementation and grid size. A ratio of
+1.0 means the two implementations took the same time.
 
 ## What the recorded experiments show
 
@@ -28,6 +31,13 @@ grid grew. At the largest size, the effective bandwidth model gives about
 94.0% of the measured Triad reference for HIP and 91.2% for OpenMP. That
 calculation uses 32 bytes per interior point per iteration and the measured
 solver time. It is distinct from the HBM counter measurements.
+
+<details>
+<summary>Show absolute iteration times and effective bandwidth</summary>
+
+![Two MI210 plots show the measured iteration times and the estimated bandwidth relative to a measured Triad reference.](figures/mi210-comparison.png)
+
+</details>
 
 ![Two diagnostic plots showing solver time versus iteration count at a 1,152 square grid and the runtime of nine HIP block shapes at a 9,216 square grid.](figures/mi210-diagnostics.png)
 
@@ -60,7 +70,8 @@ python -m pip install -r requirements.txt
 python scripts/plot_results.py
 ```
 
-The script validates the sample counts and regenerates both PNGs from the
+The script validates the sample counts and regenerates the comparison and
+diagnostic figures from the
 included [timings](data/mi210-timings.csv), [iteration sweep](data/mi210-iteration-sweep.csv)
 and [block-shape sweep](data/mi210-block-shapes.csv). The [methods and evidence notes](docs/evidence.md)
 document the timing boundaries, compiler settings, validation and source
