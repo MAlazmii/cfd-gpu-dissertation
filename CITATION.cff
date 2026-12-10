@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use the public timing records or figures, cite this evidence snapshot."
+title: "Evaluation of OpenMP and HIP for GPU Acceleration of a 2D CFD Stencil: Public Evidence"
+type: dataset
+authors:
+  - family-names: Alazmi
+    given-names: Mohammed
+version: "1.0.0"
+date-released: "2026-12-10"
+url: "https://github.com/MAlazmii/cfd-gpu-dissertation/releases/tag/evidence-v1.0.0"
+repository-code: "https://github.com/MAlazmii/cfd-gpu-dissertation"
