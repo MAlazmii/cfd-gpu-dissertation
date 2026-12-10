@@ -1,11 +1,16 @@
 # Evaluation of OpenMP and HIP for GPU Acceleration of a 2D CFD Stencil
 
-MSc High Performance Computing dissertation case study, University of
-Edinburgh, 2025–26. I ported the supplied irrotational-flow solver to native
-HIP and evaluated it against the supplied OpenMP target implementation on
-an AMD Instinct MI210. Both implementations retain a Jacobi update followed
-by a copy-back pass. This made it possible to study the programming models
-with the same numerical workload.
+For my 2025–26 MSc dissertation in High Performance Computing at the
+University of Edinburgh, I ported a supplied 2D CFD stencil to HIP. I compared
+it with the OpenMP target implementation on an AMD Instinct MI210. The ratio
+of mean OpenMP to HIP runtime narrowed from **2.01×** at 1,152 × 1,152 to
+**1.03×** at 18,432 × 18,432. Both solvers ran the same Jacobi update and
+copy-back steps. The [measurement notes](docs/evidence.md#main-gpu-comparison)
+explain which costs each timer included.
+
+This case study includes the [saved timings](data/mi210-timings.csv) and
+Python code to recreate the charts. The solver source is in the dissertation
+archive.
 
 ![Two measured-result plots on an AMD MI210. Native HIP takes about half the time at the smallest grid and converges toward OpenMP at the largest. Effective bandwidth reaches roughly 94% and 91% of a measured Triad reference.](figures/mi210-comparison.png)
 
