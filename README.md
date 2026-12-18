@@ -4,13 +4,12 @@ For my 2025–26 MSc dissertation in High Performance Computing at the
 University of Edinburgh, I ported a supplied 2D CFD stencil to HIP. I compared
 it with the OpenMP target implementation on an AMD Instinct MI210. The ratio
 of mean OpenMP to HIP runtime narrowed from **2.01×** at 1,152 × 1,152 to
-**1.03×** at 18,432 × 18,432. Both solvers ran the same Jacobi update and
-copy-back steps. The [measurement notes](docs/evidence.md#main-gpu-comparison)
-explain which costs each timer included.
+**1.03×** at 18,432 × 18,432. The solvers ran the same Jacobi update and
+copy-back steps. Both timers included data transfers, but only the OpenMP timer
+included device allocation. This [timing difference](docs/evidence.md#main-gpu-comparison)
+can have a larger effect on short runs.
 
-This case study includes the [saved timings](data/mi210-timings.csv) and
-Python code to recreate the charts. The solver source is in the dissertation
-archive.
+[Browse the data](data/README.md) · [View all 70 timings](data/mi210-timings.csv) · [Recreate the charts](#recreate-the-charts)
 
 [Citable evidence snapshot](https://github.com/MAlazmii/cfd-gpu-dissertation/releases/tag/evidence-v1.0.0) · [Citation](CITATION.cff)
 
@@ -32,11 +31,17 @@ same time.
 | 18,432 × 18,432 | 9,085.2 | 8,816.8 | 1.03× |
 
 The main comparison covers seven sizes and five sequential 5,000-iteration
-runs per implementation and size. The native HIP advantage narrowed as the
-grid grew. At the largest size, the effective bandwidth model gives about
-94.0% of the measured Triad reference for HIP and 91.2% for OpenMP. That
-calculation uses 32 bytes per interior point per iteration and the measured
-solver time. It is distinct from the HBM counter measurements.
+runs per implementation and size. For the Roofline analysis, I used the
+[measured STREAM Triad rate](data/experiment.json) of 1,312.1 GB/s as the
+memory bandwidth ceiling. On the largest grid, estimated effective bandwidth
+reached 94.0% of that reference for HIP and 91.2% for OpenMP, assuming 32 bytes
+per interior point per iteration.
+
+I used rocprof to collect [kernel timings and memory traffic](data/mi210-profiler.csv)
+in separate passes at two smaller grid sizes. The high-bandwidth memory
+counters recorded about 31.95 bytes per point per iteration for both solvers
+at 9,216 × 9,216. The [profiling notes](docs/evidence.md#bandwidth-and-profiler-records)
+explain which kernel calls those counters cover.
 
 <details>
 <summary>Show absolute iteration times and effective bandwidth</summary>
@@ -52,9 +57,11 @@ the iteration sweep fitted 130.7 µs per iteration for OpenMP and 40.9 µs for
 HIP. The profiled stencil and copy-back kernels took about 44.9 µs and 40.7 µs
 per iteration, respectively, in separate profiling passes. This points to a
 difference outside the profiled main kernels. The measurements do not isolate
-a specific runtime operation. In a separate tuning experiment, the narrowest
-HIP block was about 15.6× slower than the fastest shape with the same total
-thread count.
+a specific runtime operation.
+
+In a separate [tuning experiment](data/mi210-block-shapes.csv), I tested
+nine HIP block shapes with 256 threads each. At 9,216 × 9,216, the 1 × 256
+block took **15.6×** as long per iteration as the fastest shape, 128 × 2.
 
 ## Numerical checks
 
@@ -82,8 +89,8 @@ both README speedup PNGs to a new directory. The second regenerates the detailed
 comparison and diagnostics under `figures/` using the timings,
 [iteration sweep](data/mi210-iteration-sweep.csv) and
 [block-shape sweep](data/mi210-block-shapes.csv). These commands plot the recorded
-data on a CPU. The original experiment ran on ARCHER2. The
-[methods and evidence notes](docs/evidence.md) document the timing boundaries,
+data on a CPU. The original experiment ran on ARCHER2. The solver source
+remains in the dissertation archive. The [methods and evidence notes](docs/evidence.md) document the timing boundaries,
 compiler settings, validation and source attribution. The
 [source review](docs/source-review.md) explains the solver and the scope of the
 fresh local check.
